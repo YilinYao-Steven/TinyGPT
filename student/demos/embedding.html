@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embedding · TinyGPT Lab</title>
+  <link rel="stylesheet" href="explorer.css">
+  <script defer src="weights.js"></script>
+  <script defer src="model.js"></script>
+  <script defer src="explorer.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell masthead">
+      <a class="wordmark" href="embedding.html">TinyGPT <span>Lab</span></a>
+      <nav aria-label="Model stages">
+        <a data-stage href="embedding.html" aria-current="page">Embedding</a>
+        <a data-stage href="attention.html">Q/K/V attention</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <header class="hero">
+      <h1>Give each word a set of numbers.</h1>
+      <p>See how TinyGPT looks up a token and its position, then adds two lists to represent one word.</p>
+    </header>
+    <form id="prompt-form" class="control-panel">
+      <div>
+        <label for="preset">Example prompt</label>
+        <select id="preset"></select>
+      </div>
+      <div>
+        <label for="prompt">Input text</label>
+        <input id="prompt" type="text" value="the dragon went to the" maxlength="200" spellcheck="false">
+      </div>
+      <button type="submit" class="primary">Run prompt</button>
+      <p class="hint">Up to seven user tokens. Unknown words become <code>&lt;unk&gt;</code>.</p>
+      <p id="status" role="status"></p>
+    </form>
+    <noscript><p>Enable JavaScript to run the calculations in this page.</p></noscript>
+    <p class="try-it">Compare the two occurrences of “the” in the dragon prompt. They share an ID and sit at different positions.</p>
+    <div id="panels"></div>
+    <footer>Calculations use the supplied TinyGPT weights. Displayed numbers are rounded.</footer>
+  </main>
+</body>
+</html>

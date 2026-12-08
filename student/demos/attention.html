@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Q/K/V attention · TinyGPT Lab</title>
+  <link rel="stylesheet" href="explorer.css">
+  <link rel="stylesheet" href="attention.css">
+  <script defer src="attention.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell masthead">
+      <a class="wordmark" href="embedding.html">TinyGPT <span>Lab</span></a>
+      <nav aria-label="Model stages">
+        <a data-stage href="embedding.html">Embedding</a>
+        <a data-stage href="attention.html" aria-current="page">Q/K/V attention</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <header class="hero">
+      <h1>Build one attention output.</h1>
+      <p>Start with four input vectors. Grow a query, key, and value from each one, then follow the first query to its output.</p>
+    </header>
+    <section class="attention-stage" aria-label="Interactive attention diagram">
+      <div class="stage-controls">
+        <button id="grow" type="button" class="primary">Grow Q, K, V</button>
+        <button id="calculate" type="button" disabled>Calculate p₁</button>
+        <button id="reset" type="button" disabled>Reset</button>
+      </div>
+      <p id="step-status" role="status">Each input vector has two numbers in this example.</p>
+      <div class="diagram-scroll" tabindex="0" role="region" aria-label="Attention diagram with four input columns">
+        <div id="diagram">
+          <canvas id="connections" aria-hidden="true"></canvas>
+          <div id="output" class="attention-output" hidden></div>
+          <div id="positions" class="positions"></div>
+        </div>
+      </div>
+      <p class="mask-note">This example lets the first query see all four keys. With TinyGPT's causal mask, the first position can use only its own key, so its context vector is its own value vector.</p>
+      <noscript><p>Enable JavaScript to run the diagram.</p></noscript>
+    </section>
+
+    <section class="attention-formulas" aria-labelledby="formula-title">
+      <h2 id="formula-title">Formulas</h2>
+      <div class="formula-grid">
+        <article>
+          <h3>Project each input</h3>
+          <math display="block">
+            <msub><mi>q</mi><mi>i</mi></msub><mo>=</mo><msub><mi>x</mi><mi>i</mi></msub><msub><mi>W</mi><mi>Q</mi></msub><mo>,</mo>
+            <msub><mi>k</mi><mi>i</mi></msub><mo>=</mo><msub><mi>x</mi><mi>i</mi></msub><msub><mi>W</mi><mi>K</mi></msub><mo>,</mo>
+            <msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><msub><mi>x</mi><mi>i</mi></msub><msub><mi>W</mi><mi>V</mi></msub>
+          </math>
+          <math display="block">
+            <msub><mi>W</mi><mi>Q</mi></msub><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo><mo>,</mo>
+            <msub><mi>W</mi><mi>K</mi></msub><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mfrac><mn>1</mn><mn>2</mn></mfrac></mtd></mtr></mtable><mo>]</mo><mo>,</mo>
+            <msub><mi>W</mi><mi>V</mi></msub><mo>=</mo><mo>[</mo><mtable><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo>]</mo>
+          </math>
+        </article>
+        <article>
+          <h3>Score each key</h3>
+          <math display="block">
+            <msub><mi>s</mi><mrow><mn>1</mn><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo>
+            <mfrac><mrow><msub><mi>q</mi><mn>1</mn></msub><mo>·</mo><msub><mi>k</mi><mi>j</mi></msub></mrow><msqrt><mi>n</mi></msqrt></mfrac>
+          </math>
+          <p>A dot product multiplies matching entries and adds the products. Here <math><mi>n</mi></math> is the number of entries in each query or key vector. This diagram uses <math><mi>n</mi><mo>=</mo><mn>2</mn></math>. TinyGPT uses <math><mi>n</mi><mo>=</mo><mn>8</mn></math>.</p>
+        </article>
+        <article>
+          <h3>Turn the scores into weights</h3>
+          <math display="block">
+            <msub><mi>α</mi><mrow><mn>1</mn><mo>,</mo><mi>j</mi></mrow></msub><mo>=</mo>
+            <mfrac><msup><mi>e</mi><msub><mi>s</mi><mrow><mn>1</mn><mo>,</mo><mi>j</mi></mrow></msub></msup>
+            <mrow><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><mn>4</mn></munderover>
+            <msup><mi>e</mi><msub><mi>s</mi><mrow><mn>1</mn><mo>,</mo><mi>r</mi></mrow></msub></msup></mrow></mfrac>
+          </math>
+          <p>Softmax normalizes the four scores into weights that sum to one.</p>
+        </article>
+        <article>
+          <h3>Mix the values</h3>
+          <math display="block">
+            <msub><mi>p</mi><mn>1</mn></msub><mo>=</mo>
+            <munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>4</mn></munderover>
+            <msub><mi>α</mi><mrow><mn>1</mn><mo>,</mo><mi>j</mi></mrow></msub><msub><mi>v</mi><mi>j</mi></msub>
+          </math>
+          <p>The guide calls this result the context vector <math><msub><mi>c</mi><mn>1</mn></msub></math>. It is the value mixture before the output projection.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

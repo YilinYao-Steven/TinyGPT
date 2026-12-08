@@ -1,0 +1,14 @@
+TinyGPT pretrained weights - instructor generated
+Architecture: vocabulary=18; max context=8; embedding width=8; one head;
+              one causal decoder Transformer block; FF width=16;
+              no layer norm/dropout; residuals at attention and FFN;
+              last-position classifier + softmax.
+Training corpus: data/stories.txt (6 sentences)
+Objective: next-token cross-entropy over all sequence positions, including EOS
+Seed: 2026
+Steps: 3200 (Adam, learning rate 0.024)
+Weights: include/weights.h (C arrays; fixed, not random)
+Export script (instructor only): instructor/train_weights.py
+Validation: all six defined prompt completions pass as top-1 in the C reference.
+Important: exact training prompts are fit-on-training cases, not held-out
+           generalization results.
